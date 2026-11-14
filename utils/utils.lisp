@@ -26,9 +26,13 @@
            #:make-edge
            #:point-a
            #:point-b
-           #:export-all-symbols))
+           #:export-all-symbols
+           #:bfs
+           #:dfs))
 
 (in-package #:advent-utils)
+
+;;; Arrays
 
 (defun map-array (fn arr)
   "Return a new array with the same dimensions as ARR. FN is called as (fn value
@@ -155,6 +159,8 @@ accumulated value."
   "Transpose a matrix (list of lists)."
   (apply #'mapcar #'list matrix))
 
+;;; Geometry
+
 (defclass point ()
   ((x :accessor x :initarg :x)
    (y :accessor y :initarg :y))
@@ -175,6 +181,10 @@ accumulated value."
   (:documentation "A 3D point with X, Y, and Z coordinates."))
 
 (fset2:define-equality-slots 3d-point 'x 'y 'z)
+
+(defmethod print-object ((p 3d-point) stream)
+  (print-unreadable-object (p stream :type t :identity nil)
+    (format stream "(~a, ~a, ~a)" (x p) (y p) (z p))))
 
 (defclass edge ()
   ((point-a :accessor point-a :initarg :point-a)
@@ -204,10 +214,6 @@ accumulated value."
   (:method ((point 2d-point))
     (x point)))
 
-(defmethod print-object ((p 3d-point) stream)
-  (print-unreadable-object (p stream :type t :identity nil)
-    (format stream "(~a, ~a, ~a)" (x p) (y p) (z p))))
-
 (defgeneric distance (a b)
   (:documentation "Calculate Euclidean distance between two points.")
   (:method ((a 2d-point) (b 2d-point))
@@ -231,6 +237,8 @@ Coordinates can be specified as X/Y or ROW/COL. If Z is provided, creates 3D poi
       (make-instance '3d-point :x x :y y :z z)
       (make-instance '2d-point :x (or x col) :y (or y row))))
 
+;;; Parsing
+
 (defun csv-line-to-2d-point (line)
   "Parse a line of the form 'X,Y' into a 2D point structure."
   (cl-ppcre:register-groups-bind ((#'parse-integer x)
@@ -246,6 +254,40 @@ Coordinates can be specified as X/Y or ROW/COL. If Z is provided, creates 3D poi
   "Create a 2D grid array with ROW-COUNT rows and COL-COUNT columns."
   (make-array (list row-count col-count) :initial-element initial-element))
 
+;;; Search
+
+(defun bfs (&key init-item done? next)
+  "Generic breadth-first search.
+
+INIT-ITEM: starting state.
+DONE?: predicate function to check if goal reached. If true, return result.
+NEXT: function that returns a list of items to enqueue. Receives the current item."
+  (bind ((q (fset2:seq init-item :default nil)))
+    (loop (bind ((item (fset2:pop-first q))
+                 (result (and item (funcall done? item))))
+            (when (or (not item) result)
+              (return-from bfs result))
+            (mapc (lambda (n) (fset2:push-last q n))
+                  (funcall next item))))))
+
+(defun dfs (&key item done? next)
+  "Generic depth-first search.
+
+ITEM: starting state.
+DONE?: predicate function to check if goal reached. If true, return result.
+NEXT: function that returns a list of items to check next. Receives the current item.
+
+LIMITATIONS:
+- This implementation uses simple recursion and does NOT track visited states.
+- May cause stack overflow on graphs with cycles or very deep searches.
+- Intended for tree structures or directed acyclic graphs (DAGs) only.
+- Callers are responsible for cycle detection if needed.
+
+Returns NIL if search exhausts all possibilities without finding a solution."
+  (or (funcall done? item)
+      (some (curry #'dfs :done? done? :next next :item)
+            (funcall next item))))
+
 ;;; Package management
 
 (defun export-all-symbols (package-designator)
@@ -253,7 +295,7 @@ Coordinates can be specified as X/Y or ROW/COL. If Z is provided, creates 3D poi
   (let ((package (or (find-package package-designator)
                      (error "package not found: ~A" package-designator))))
     (do-external-symbols (sym package)
-        ;; Only export the symbol if its home package matches (skips inherited
-        ;; symbols)
-        (when (eq (symbol-package sym) package)
-          (export sym)))))
+      ;; Only export the symbol if its home package matches (skips inherited
+      ;; symbols)
+      (when (eq (symbol-package sym) package)
+        (export sym)))))
