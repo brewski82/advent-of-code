@@ -1,5 +1,5 @@
 alexandria, ghcr.io/ocicl/alexandria@sha256:407634b0781b2d8fc3e55a30432bcb5d0c042af2feb2d1d72de825940b0fb0df, alexandria-20260812-f283e25/alexandria.asd
-cl-change-case, ghcr.io/ocicl/cl-change-case@sha256:28659cb037b8720e319f60b1f0c5883ec03fb3fac338b0b67bcec8d4afcf61c3, cl-change-case-1.0/cl-change-case.asd
+cl-change-case, ghcr.io/ocicl/cl-change-case@sha256:9096deb8f19ea0c52976d75b7843f7b187e8c9e90d41bb287374bc2993d3b91d, cl-change-case-1.0/cl-change-case.asd
 cl-change-case-test, ghcr.io/ocicl/cl-change-case@sha256:e13836432579fcede28ec71d8566025c8760d07175f94307876ceab96ceac651, cl-change-case-cl-change-case-0.1.0/cl-change-case-test.asd
 cl-ppcre, ghcr.io/ocicl/cl-ppcre@sha256:bf073924cf4fd5957a4fd961a95d446ed0e53fa32a5002cbd2d52182874f45e5, cl-ppcre-20250606-a2ea581/cl-ppcre.asd
 cl-ppcre-unicode, ghcr.io/ocicl/cl-ppcre@sha256:bf073924cf4fd5957a4fd961a95d446ed0e53fa32a5002cbd2d52182874f45e5, cl-ppcre-20250606-a2ea581/cl-ppcre-unicode.asd
@@ -14,8 +14,8 @@ named-readtables, ghcr.io/ocicl/named-readtables@sha256:9c467a5a6d7b4e928d4ca489
 named-readtables-test, ghcr.io/ocicl/named-readtables@sha256:9c467a5a6d7b4e928d4ca48986e14312cf29cd5a71347be0ebb515ebb964ced2, named-readtables-20260701-9b774b5/named-readtables-test.asd
 net.didierverna.asdf-flv, ghcr.io/ocicl/net.didierverna.asdf-flv@sha256:e5cd087d41cf24302a92d9bac426a925f8868b554be2414c0f012c961e3ddb8c, asdf-flv-20240503-3f1de41/net.didierverna.asdf-flv.asd
 serapeum, ghcr.io/ocicl/serapeum@sha256:a1f77a009c5b50647187f3b36a38a19b0afb2638423d1858c1085460b5644ebc, serapeum-20261026-541acbc/serapeum.asd
-str, ghcr.io/ocicl/str@sha256:685078f7554071268bca9e933392904940d6751077718a4aafaf3d0424003f26, cl-str-20250905-69ef8b4/str.asd
-str.test, ghcr.io/ocicl/str@sha256:685078f7554071268bca9e933392904940d6751077718a4aafaf3d0424003f26, cl-str-20250905-69ef8b4/str.test.asd
+str, ghcr.io/ocicl/str@sha256:ebd14897ff986366057c710d3b4bcea4c503422531d6a65cd4c7517bd1393934, cl-str-20261124-e293124/str.asd
+str.test, ghcr.io/ocicl/str@sha256:ebd14897ff986366057c710d3b4bcea4c503422531d6a65cd4c7517bd1393934, cl-str-20261124-e293124/str.test.asd
 transducers, ghcr.io/ocicl/transducers@sha256:dab11c496afd41fe3f802e4668c933de181fb1ebe74f3f58d93912550d2b6fe1, cl-transducers-20260812-a9aebdb/transducers.asd
 trivial-backtrace, ghcr.io/ocicl/trivial-backtrace@sha256:89a3138695bb767c50001402fad60dacfc1e867e4e3d3579cc6f636d3e29a51c, trivial-backtrace-20240503-7f90b4a/trivial-backtrace.asd
 trivial-backtrace-test, ghcr.io/ocicl/trivial-backtrace@sha256:89a3138695bb767c50001402fad60dacfc1e867e4e3d3579cc6f636d3e29a51c, trivial-backtrace-20240503-7f90b4a/trivial-backtrace-test.asd
