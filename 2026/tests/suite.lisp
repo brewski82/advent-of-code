@@ -13,3 +13,39 @@
 (in-suite advent-2026-test-system)
 
 (test smoke-test (is (= 1 1)))
+
+(defparameter *day-1-part-1-sample-input* (list "57"
+                                                "57"
+                                                "55"
+                                                "57"
+                                                "76"
+                                                "78"
+                                                "57"
+                                                "45"
+                                                "43"
+                                                "78"
+                                                "43"
+                                                "76"
+                                                "43"
+                                                "78"
+                                                "57"
+                                                "45"
+                                                "57"
+                                                "76"
+                                                "43"
+                                                "43"
+                                                "76"))
+
+(test day-1-part-1-sample
+  (is (= 186276
+         (advent-2026/day-1::process-part-1 *day-1-part-1-sample-input*))))
+
+(test day-1-part-1
+  (is (= 147517440 (advent-2026/day-1::day-1-part-1))))
+
+(test day-1-part-2-sample
+  (is (= 193050
+         (advent-2026/day-1::process-part-2 *day-1-part-1-sample-input*))))
+
+(test day-1-part-2
+  (is (= 333520242 (advent-2026/day-1::day-1-part-2))))

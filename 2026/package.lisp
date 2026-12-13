@@ -1,12 +1,16 @@
 (defpackage #:advent-2026
-  (:use #:common-lisp #:advent-utils)
-  (:export alexandria:compose
-           alexandria:curry
-           alexandria:lastcar
-           alexandria:rcurry
-           metabang-bind:bind
-           serapeum:~>>
-           serapeum:concat
+  (:use #:common-lisp
+        #:advent-utils
+        #:alexandria
+        #:metabang-bind
+        #:serapeum)
+  (:export #:compose
+           #:curry
+           #:lastcar
+           #:rcurry
+           #:bind
+           #:~>>
+           #:concat
            #:downloaded-pathname))
 
 (in-package #:advent-2026)
