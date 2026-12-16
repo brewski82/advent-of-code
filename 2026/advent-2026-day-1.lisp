@@ -22,12 +22,7 @@
   (~>> (mapcar #'parse-integer list)
        serapeum:frequencies
        alexandria:hash-table-alist
-       (sort-alist predicate)
-       take-3
+       (sort _ predicate :key #'cdr)
+       (subseq _ 0 3)
+       (mapcar #'car)
        (reduce #'*)))
-
-(defun sort-alist (predicate alist)
-  (sort alist predicate :key #'cdr))
-
-(defun take-3 (alist)
-  (mapcar #'car (subseq alist 0 3)))

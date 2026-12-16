@@ -12,7 +12,9 @@
 
 (in-suite advent-2026-test-system)
 
-(test smoke-test (is (= 1 1)))
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Day 2
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defparameter *day-1-part-1-sample-input* (list "57"
                                                 "57"
@@ -49,3 +51,19 @@
 
 (test day-1-part-2
   (is (= 333520242 (advent-2026/day-1::day-1-part-2))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Day 2
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(test day-2-part-1-sample
+  (is (= 16 (advent-2026/day-2::process-part-1 "obbvb"))))
+
+(test day-2-part-1
+  (is (= 3769 (advent-2026/day-2::day-2-part-1))))
+
+(test day-2-part-2-sample
+  (is (= 32 (advent-2026/day-2::process-part-2 "rybryb"))))
+
+(test day-2-part-2
+  (is (= 6175 (advent-2026/day-2::day-2-part-2))))

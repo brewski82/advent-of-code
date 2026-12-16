@@ -11,14 +11,15 @@
   :in-order-to ((test-op (test-op "advent-2026/test")))
   :components ((:file "package")
                (:file "advent-2026-day-1")
+               (:file "advent-2026-day-2")
                (:module "downloads")))
 
 (asdf:defsystem "advent-2026/test"
   :depends-on ("fiveam"
                "advent-2026")
   :components ((:module "tests"
-                        :serial t
+                :serial t
                 :components ((:file "suite"))))
 
   :perform (asdf:test-op (op c)
-            (uiop:symbol-call :advent-2026-suite :run-tests)))
+                         (uiop:symbol-call :advent-2026-suite :run-tests)))
