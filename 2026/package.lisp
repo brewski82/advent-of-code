@@ -18,5 +18,9 @@
 (export-all-symbols :advent-utils)
 
 (defun downloaded-pathname (file-name)
+  "Get the full path to FILE-NAME in the downloads directory.
+
+FILE-NAME is a string representing a file in the downloads directory.
+Returns a pathname object with the full path."
   (asdf:system-relative-pathname "advent-2026"
                                  (concat "downloads/" file-name)))

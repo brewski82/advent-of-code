@@ -1,4 +1,7 @@
 (asdf:defsystem "advent-2026"
+  :description "Advent of Code 2026 solutions"
+  :author "William Bruschi"
+  :license "MIT"
   :depends-on ("alexandria"
                "transducers"
                "metabang-bind"

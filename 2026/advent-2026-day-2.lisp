@@ -14,6 +14,7 @@
        process-part-1))
 
 (defun process-part-1 (string)
+  "Calculate total distance between colors in STRING."
   (~>> (t:transduce #'t:pass
                     (t:fold #'next-distance
                             `(:distance 0 :prev-color #\r))
@@ -21,6 +22,12 @@
        (getf _ :distance)))
 
 (defun next-distance (state next-color)
+  "Calculate the distance between PREV-COLOR and NEXT-COLOR.
+
+STATE is a plist with :distance and :prev-color keys.
+NEXT-COLOR is the next color character.
+
+Returns updated state with cumulative distance."
   (bind (((:plist distance prev-color) state)
          (next-color-index (color-index next-color))
          (prev-color-index (color-index prev-color))
@@ -31,6 +38,10 @@
       :prev-color ,next-color)))
 
 (defun color-index (color)
+  "Convert COLOR character to its position index.
+
+COLOR is one of: #\\r, #\\o, #\\y, #\\g, #\\b, #\\v.
+Returns an integer from 0-5."
   (ecase color
     (#\r 0)
     (#\o 1)
@@ -54,6 +65,7 @@
        process-part-2))
 
 (defun process-part-2 (string)
+  "Calculate optimal distance for rearranging colors in STRING."
   (~>> string
        serapeum:frequencies
        alexandria:hash-table-alist
@@ -67,6 +79,13 @@
           :initial-value (fset:empty-map 0)))
 
 (defun calculate (color-map &key (color-index 0) (sum 0))
+  "Calculate total distance for optimal color arrangement.
+
+COLOR-MAP is an FSet map of colors to their frequencies.
+COLOR-INDEX is the starting color index (default 0).
+SUM is the accumulated total distance.
+
+Returns the minimum total distance."
   (if (fset:empty? color-map)
       sum
       (bind (((:plist next-color-index distance)
@@ -79,6 +98,13 @@
                    :sum sum))))
 
 (defun farthest-away-from (color-index color-map &optional (distance 6))
+  "Find the farthest color from COLOR-INDEX that exists in COLOR-MAP.
+
+COLOR-INDEX is the starting color index.
+COLOR-MAP is an FSet map of colors to frequencies.
+DISTANCE is the current distance being checked (default 6).
+
+Returns a plist with :next-color-index and :distance keys."
   (bind ((next-index (if (zerop color-index)
                          5
                          (1- color-index)))

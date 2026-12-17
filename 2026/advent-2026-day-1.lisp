@@ -19,6 +19,12 @@
   (process-day-1 #'< list))
 
 (defun process-day-1 (predicate list)
+  "Process day 1 puzzle data using PREDICATE.
+
+PREDICATE is used to sort frequency counts (#'> for part 1, #'< for part 2).
+LIST contains lines from the puzzle input as strings.
+
+Returns the product of the top 3 items after sorting by frequency."
   (~>> (mapcar #'parse-integer list)
        serapeum:frequencies
        alexandria:hash-table-alist
