@@ -15,14 +15,13 @@
 
 (defun process-part-1 (string)
   "Calculate total distance between colors in STRING."
-  (~>> (t:transduce #'t:pass
-                    (t:fold #'next-distance
-                            `(:distance 0 :prev-color #\r))
-                    string)
+  (~>> (reduce #'total-distance
+               string
+               :initial-value `(:distance 0 :prev-color #\r))
        (getf _ :distance)))
 
-(defun next-distance (state next-color)
-  "Calculate the distance between PREV-COLOR and NEXT-COLOR.
+(defun total-distance (state next-color)
+  "Calculate the cumulative distance including NEXT-COLOR.
 
 STATE is a plist with :distance and :prev-color keys.
 NEXT-COLOR is the next color character.
