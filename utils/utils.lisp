@@ -9,6 +9,7 @@
            #:reduce-array
            #:neighbors
            #:neighbor-points
+           #:valid-array-indexes-p
            #:to-char-array
            #:array-to-lists
            #:transpose

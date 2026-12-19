@@ -15,6 +15,7 @@
   :components ((:file "package")
                (:file "advent-2026-day-1")
                (:file "advent-2026-day-2")
+               (:file "advent-2026-day-3")
                (:module "downloads")))
 
 (asdf:defsystem "advent-2026/test"

@@ -67,3 +67,30 @@
 
 (test day-2-part-2
   (is (= 6175 (advent-2026/day-2::day-2-part-2))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Day 3
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(test day-3-part-1-sample
+  (is (and (= 2 (advent-2026/day-3::process-part-1 (list "#...#.."
+                                                         "......."
+                                                         "..#...#"
+                                                         "......."
+                                                         "#...#.."
+                                                         "......."
+                                                         "..#...#")))
+           (= 5 (advent-2026/day-3::process-part-1 (list "#.#.#"
+                                                         "....."
+                                                         "#.#.#"
+                                                         "....."
+                                                         "#.#.#"))))))
+
+(test day-3-part-1
+  (is (= 312 (advent-2026/day-3::day-3-part-1))))
+
+(test day-3-part-2-sample
+  (is (not (advent-2026/day-3::process-part-2 "sample-input"))))
+
+(test day-3-part-2
+  (is (not (advent-2026/day-3::day-3-part-2))))
