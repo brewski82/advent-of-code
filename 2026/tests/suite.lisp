@@ -90,7 +90,58 @@
   (is (= 312 (advent-2026/day-3::day-3-part-1))))
 
 (test day-3-part-2-sample
-  (is (not (advent-2026/day-3::process-part-2 "sample-input"))))
+  (is (and (= 1
+              (advent-2026/day-3::process-part-2 (list "#...#"
+                                                       "....."
+                                                       "....."
+                                                       "....."
+                                                       "#...#"))
+              (advent-2026/day-3::process-part-2 (list ".#..."
+                                                       "....#"
+                                                       "....."
+                                                       "#...."
+                                                       "...#."))
+              (advent-2026/day-3::process-part-2 (list "..#.."
+                                                       "....."
+                                                       "#...#"
+                                                       "....."
+                                                       "..#.."))
+              (advent-2026/day-3::process-part-2 (list "....#.."
+                                                       "......."
+                                                       "#......"
+                                                       "......."
+                                                       "......#"
+                                                       "......."
+                                                       "..#....")))
+           (= 6
+              (advent-2026/day-3::process-part-2 (list "#..#..#"
+                                                       "......."
+                                                       "......."
+                                                       "#..#..#"
+                                                       "......."
+                                                       "......."
+                                                       "#..#..#"))
+              (advent-2026/day-3::process-part-2 (list "..#...."
+                                                       "....#.."
+                                                       ".#....#"
+                                                       "...#..."
+                                                       "#....#."
+                                                       "..#...."
+                                                       "....#..")))
+           (= 5
+              (advent-2026/day-3::process-part-2 (list "#.###"
+                                                       ".##.#"
+                                                       "##.##"
+                                                       ".#.#."
+                                                       ".##.#")))
+           (= 196
+              (advent-2026/day-3::process-part-2 (list "#######"
+                                                       "#######"
+                                                       "#######"
+                                                       "#######"
+                                                       "#######"
+                                                       "#######"
+                                                       "#######"))))))
 
 (test day-3-part-2
-  (is (not (advent-2026/day-3::day-3-part-2))))
+  (is (= 1417 (advent-2026/day-3::day-3-part-2))))
