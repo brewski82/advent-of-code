@@ -161,8 +161,5 @@
 (test day-4-part-1
   (is (= 8117 (advent-2026/day-4::day-4-part-1))))
 
-(test day-4-part-2-sample
-  (is (= 0 (advent-2026/day-4::process-part-2 '("")))))
-
 (test day-4-part-2
-  (is (= 0 (advent-2026/day-4::day-4-part-2))))
+  (is (= 1898 (advent-2026/day-4::day-4-part-2))))
