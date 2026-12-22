@@ -175,7 +175,7 @@
   (is (= 21813 (advent-2026/day-5::day-5-part-1))))
 
 (test day-5-part-2-sample
-  (is (= 0 (advent-2026/day-5::process-part-2 '("")))))
+  (is (= 35332647 (advent-2026/day-5::process-part-2 "[9] [*9] [/2] [1->9] [oct] [bksp]"))))
 
 (test day-5-part-2
-  (is (= 0 (advent-2026/day-5::day-5-part-2))))
+  (is (= 41811222 (advent-2026/day-5::day-5-part-2))))
