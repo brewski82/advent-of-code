@@ -89,7 +89,7 @@
 (defun all-presses (operations)
   (bind ((seen (fset:empty-set)))
     (bfs :init-item 0
-         :done? (lambda (item) nil)
+         :done? (constantly nil)
          :next (lambda (item)
                  (fset:includef seen item)
                  (remove-if (curry #'fset:contains? seen)
