@@ -16,9 +16,8 @@
   (~>> string
        serapeum:tokens
        (mapcar #'parse-operation)
-       calculate-possible-numbers
-       remove-duplicates
-       (reduce #'+)))
+       calculate-three-presses
+       (fset:reduce #'+)))
 
 (defun parse-operation (string)
   (cond ((string-equal "[oct]" string) `(:operator :oct))
@@ -37,27 +36,25 @@
              (return-from parse-operation `(:operator :append :number ,a)))
            (error "Unknown operation: ~A" string))))
 
-(defun calculate-possible-numbers (operations &key (results (list 0)) prev-operations (attempts 0))
-  (when prev-operations
-    (serapeum/bundle:map-permutations (lambda (perm)
-                                        (serapeum:nconc1 results
-                                                         (calculate-operations perm)))
-                                      prev-operations))
-  (when (and (< attempts 3) operations)
-    (maplist (lambda (rest)
-              (calculate-possible-numbers rest
-                                          :attempts (1+ attempts)
-                                          :results results
-                                          :prev-operations (serapeum:append1 prev-operations
-                                                                             (first rest))))
-             operations))
-  results)
+(defun calculate-three-presses (operations)
+  (bind ((seen (fset:empty-set)))
+    (bfs :init-item `(:value 0 :presses 0)
+         :done? (constantly nil)
+         :next (lambda (item)
+                 (bind (((:plist value presses) item))
+                   (fset:includef seen value)
+                   (if (>= presses 3)
+                       nil
+                       (t:transduce (t:comp (t:map (curry #'next-press value presses))
+                                            (t:filter (lambda (item)
+                                                        (not (fset:contains? seen (getf item :value))))))
+                                    #'t:cons
+                                    operations)))))
+    seen))
 
-(defun calculate-operations (operations &optional (result 0))
-  (unless operations
-    (return-from calculate-operations result))
-  (bind ((new-result (calculate-operation (first operations) result)))
-    (calculate-operations (rest operations) new-result)))
+(defun next-press (value presses operation)
+  `(:presses ,(1+ presses)
+    :value ,(calculate-operation operation value)))
 
 (defun calculate-operation (operation prev-result)
   (bind (((:plist operator number from to) operation))
@@ -83,20 +80,23 @@
   (~>> string
        serapeum:tokens
        (mapcar #'parse-operation)
-       all-presses
+       calculate-all-presses
        (fset:reduce #'+)))
 
-(defun all-presses (operations)
+(defun calculate-all-presses (operations)
   (bind ((seen (fset:empty-set)))
     (bfs :init-item 0
          :done? (constantly nil)
          :next (lambda (item)
                  (fset:includef seen item)
-                 (remove-if (curry #'fset:contains? seen)
-                            (mapcar (lambda (operation)
-                                      (bind ((possible-next (calculate-operation operation item)))
-                                        (if (> possible-next 9999)
-                                            item
-                                            possible-next)))
-                                    operations))))
+                 (t:transduce (t:comp (t:map (curry #'next-capped-value item))
+                                      (t:filter (t:comp #'not (curry #'fset:contains? seen))))
+                              #'t:cons
+                              operations)))
     seen))
+
+(defun next-capped-value (value operation)
+  (bind ((possible-next (calculate-operation operation value)))
+    (if (> possible-next 9999)
+        value
+        possible-next)))
