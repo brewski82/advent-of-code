@@ -49,7 +49,7 @@ Checks all 8 adjacent positions (orthogonal and diagonal)."
           4)))
 
 (defun adjacent-rolls (arr row col)
-  (count-if #'paper-roll-p (neighbors arr row col)))
+  (count-if #'paper-roll-p (neighbors arr :row row :col col)))
 
 (defun paper-roll-p (char)
   (char-equal char #\@))

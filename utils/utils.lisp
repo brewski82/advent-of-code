@@ -102,26 +102,6 @@ accumulated value."
     (and (< -1 row rows)
          (< -1 col cols))))
 
-(defun neighbors (arr row col)
-  "Returns the eight neighbors of a 2D as a list."
-  (remove-if #'null
-               (list (and (valid-array-indexes-p arr (1- row) (1- col))
-                          (aref arr (1- row) (1- col)))
-                     (and (valid-array-indexes-p arr (1- row) col)
-                          (aref arr (1- row) col))
-                     (and (valid-array-indexes-p arr (1- row) (1+ col))
-                          (aref arr (1- row) (1+ col)))
-                     (and (valid-array-indexes-p arr row (1+ col))
-                          (aref arr row (1+ col)))
-                     (and (valid-array-indexes-p arr (1+ row) (1+ col))
-                          (aref arr (1+ row) (1+ col)))
-                     (and (valid-array-indexes-p arr (1+ row) col)
-                          (aref arr (1+ row) col))
-                     (and (valid-array-indexes-p arr (1+ row) (1- col))
-                          (aref arr (1+ row) (1- col)))
-                     (and (valid-array-indexes-p arr row (1- col))
-                          (aref arr row (1- col))))))
-
 (defun neighbor-points (arr row col)
   "Returns the eight neighbors of a 2D array as a list of list of (row col)."
   (remove-if #'null
@@ -237,6 +217,38 @@ Coordinates can be specified as X/Y or ROW/COL. If Z is provided, creates 3D poi
   (if z
       (make-instance '3d-point :x x :y y :z z)
       (make-instance '2d-point :x (or x col) :y (or y row))))
+
+;;; Graphs
+
+(defclass node ()
+  ((value :accessor value :initarg :value)
+   (neighbors :initarg :neighbors)))
+
+(defgeneric neighbors (x &key))
+
+(defmethod neighbors ((x node) &key)
+  "Returns the neighbors of the node object"
+  (slot-value x 'neighbors))
+
+(defmethod neighbors ((arr t) &key row col)
+  "Returns the eight neighbors of a 2D as a list."
+  (remove-if #'null
+             (list (and (valid-array-indexes-p arr (1- row) (1- col))
+                        (aref arr (1- row) (1- col)))
+                   (and (valid-array-indexes-p arr (1- row) col)
+                        (aref arr (1- row) col))
+                   (and (valid-array-indexes-p arr (1- row) (1+ col))
+                        (aref arr (1- row) (1+ col)))
+                   (and (valid-array-indexes-p arr row (1+ col))
+                        (aref arr row (1+ col)))
+                   (and (valid-array-indexes-p arr (1+ row) (1+ col))
+                        (aref arr (1+ row) (1+ col)))
+                   (and (valid-array-indexes-p arr (1+ row) col)
+                        (aref arr (1+ row) col))
+                   (and (valid-array-indexes-p arr (1+ row) (1- col))
+                        (aref arr (1+ row) (1- col)))
+                   (and (valid-array-indexes-p arr row (1- col))
+                        (aref arr row (1- col)))))  )
 
 ;;; Parsing
 

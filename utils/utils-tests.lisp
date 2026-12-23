@@ -33,7 +33,7 @@
   (is (equalp (list 10 20 30 60 40)
               (advent-utils:neighbors #2A((10 20 30)
                                           (40 50 60))
-                                      1 1))))
+                                      :row 1 :col 1))))
 
 ;;; BFS Tests
 
