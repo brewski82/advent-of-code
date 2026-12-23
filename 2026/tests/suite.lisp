@@ -179,3 +179,19 @@
 
 (test day-5-part-2
   (is (= 41811222 (advent-2026/day-5::day-5-part-2))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Day 6
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(test day-6-part-1-sample
+  (is (= 0 (advent-2026/day-6::process-part-1 '("")))))
+
+(test day-6-part-1
+  (is (= 0 (advent-2026/day-6::day-6-part-1))))
+
+(test day-6-part-2-sample
+  (is (= 0 (advent-2026/day-6::process-part-2 '("")))))
+
+(test day-6-part-2
+  (is (= 0 (advent-2026/day-6::day-6-part-2))))

@@ -18,6 +18,7 @@
                (:file "advent-2026-day-3")
                (:file "advent-2026-day-4")
                (:file "advent-2026-day-5")
+               (:file "advent-2026-day-6")
                (:module "downloads")))
 
 (asdf:defsystem "advent-2026/test"
