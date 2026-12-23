@@ -27,6 +27,8 @@
            #:make-edge
            #:point-a
            #:point-b
+           #:node
+           #:value
            #:export-all-symbols
            #:bfs
            #:dfs))
