@@ -37,11 +37,7 @@
                     (fset:lookup set node)))
               (when exists?
                 (fset:excludef set matching-node))
-              (fset:includef set (make-node (id node)
-                                            (fset:set (fset:$ (neighbors node))
-                                                      (fset:$ (if exists?
-                                                                  (neighbors matching-node)
-                                                                  (fset:empty-set))))))))
+              (fset:includef set (merge-lights node matching-node))))
           nodes)
     set))
 
@@ -54,14 +50,21 @@
   (bind ((border-nodes (fset:filter (compose (rcurry #'<= 2) #'fset:size #'neighbors)
                                     graph))
          (border-ids (fset:image #'id border-nodes)))
-    (fset:set-difference (fset:image (lambda (node)
-                                       (make-node (id node)
-                                                  (fset:set-difference (neighbors node)
-                                                                       border-ids)))
+    (fset:set-difference (fset:image (curry #'remove-border-neighbors border-ids)
                                      graph)
                          border-nodes)))
 
-(defun merge-lights (graph neighbor light))
+(defun remove-border-neighbors (border-ids node)
+  (make-node (id node)
+             (fset:set-difference (neighbors node)
+                                  border-ids)))
+
+(defun merge-lights (a b)
+  (make-node (id a)
+             (fset:set (fset:$ (neighbors a))
+                       (fset:$ (if b
+                                   (neighbors b)
+                                   (fset:empty-set))))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; Day 6 part 2
