@@ -185,10 +185,16 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (test day-6-part-1-sample
-  (is (= 0 (advent-2026/day-6::process-part-1 '("")))))
+  (is (= 6 (advent-2026/day-6::process-part-1 '("7-8"
+                                                "6-9,8"
+                                                "1-4,6"
+                                                "5-7,6,2"
+                                                "9-2,4"
+                                                "3-1"
+                                                "8-3")))))
 
 (test day-6-part-1
-  (is (= 0 (advent-2026/day-6::day-6-part-1))))
+  (is (= 1245 (advent-2026/day-6::day-6-part-1))))
 
 (test day-6-part-2-sample
   (is (= 0 (advent-2026/day-6::process-part-2 '("")))))

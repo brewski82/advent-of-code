@@ -28,7 +28,8 @@
            #:point-a
            #:point-b
            #:node
-           #:value
+           #:make-node
+           #:id
            #:export-all-symbols
            #:bfs
            #:dfs))
@@ -223,8 +224,17 @@ Coordinates can be specified as X/Y or ROW/COL. If Z is provided, creates 3D poi
 ;;; Graphs
 
 (defclass node ()
-  ((value :accessor value :initarg :value)
+  ((id :accessor id :initarg :id)
    (neighbors :initarg :neighbors)))
+
+(fset2:define-equality-slots node 'id)
+
+(defmethod print-object ((n node) stream)
+  (print-unreadable-object (n stream :type t :identity nil)
+    (format stream "(~a, ~a)" (id n) (neighbors n))))
+
+(defun make-node (id neighbors)
+  (make-instance 'node :id id :neighbors neighbors))
 
 (defgeneric neighbors (x &key))
 
