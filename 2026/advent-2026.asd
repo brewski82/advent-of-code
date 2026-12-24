@@ -4,6 +4,7 @@
   :license "MIT"
   :depends-on ("alexandria"
                "transducers"
+               "transducers/fset"
                "metabang-bind"
                "serapeum"
                "cl-ppcre"

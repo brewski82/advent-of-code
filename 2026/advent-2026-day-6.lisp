@@ -102,13 +102,20 @@
                           (+ y (cdr offset))))))))))
 
 (defun adjacency-table (graph)
-  "Hash table of light ID to a list of neighbor IDs."
-  (bind ((table (make-hash-table)))
-    (fset:do-set (node graph table)
-      (setf (gethash (id node) table)
-            (fset:convert 'list (neighbors node))))))
+  "Table of light ID to a set of neighbor IDs."
+  (t:transduce (t:map (lambda (node)
+                        (cons (id node)
+                              (neighbors node))))
+               #'transducers/fset:map
+               graph)
 
-(defun distances (table start)
+  ;; (bind ((table (make-hash-table)))
+  ;;   (fset:do-set (node graph table)
+  ;;     (setf (gethash (id node) table)
+  ;;           (fset:convert 'list (neighbors node)))))
+  )
+
+(defun distances (map start)
   "Breadth-first search: hash table of light ID to steps from START."
   (bind ((dist (make-hash-table))
          (frontier (list start)))
@@ -117,26 +124,43 @@
           :while frontier
           :do (setf frontier
                     (loop :for id :in frontier
-                          :nconc (loop :for next :in (gethash id table)
-                                       :unless (gethash next dist)
-                                         :do (setf (gethash next dist) steps)
-                                         :and :collect next))))
+                          :nconc (t:transduce (t:comp (t:filter (lambda (next)
+                                                                  (not (gethash next dist))))
+                                                      (t:map (lambda (next)
+                                                               (setf (gethash next dist) steps)
+                                                               next)))
+                                              #'t:cons
+                                              (fset:@ map id))
+
+
+                                 ;; (loop :for next :in (fset:@ map id)
+                                 ;;       :unless (gethash next dist)
+                                 ;;         :do (setf (gethash next dist) steps)
+                                 ;;         :and :collect next)
+                          )))
     dist))
 
-(defun grid-positions (table)
+(defun grid-positions (map)
   "Hash table of light ID to (X . Y), in an arbitrary orientation.
 
 Take two corners A = (0,0) and B = (MAX,0). A light's distance from A is
 x + y and its distance from B is (MAX - x) + y, which we solve for x and y."
-  (bind ((max (1- (isqrt (hash-table-count table))))
-         (corners (loop :for id :being :the :hash-keys :of table
-                          :using (hash-value adjacent)
-                        :when (= 2 (length adjacent))
-                          :collect id))
-         (from-a (distances table (first corners)))
+  (bind ((max (1- (isqrt (fset:size map))))
+         (corners (fset:reduce (lambda (state key val)
+                                 (if (= 2 (fset:size val))
+                                     (s:append1 state key)
+                                     state))
+                               map
+                               :initial-value (list))
+                  ;; (loop :for id :being :the :hash-keys :of map
+                  ;;         :using (hash-value adjacent)
+                  ;;       :when (= 2 (length adjacent))
+                  ;;         :collect id)
+                  )
+         (from-a (distances map (first corners)))
          ;; The opposite corner is 2*MAX away, the other two are MAX away.
          (b (find max (rest corners) :key (rcurry #'gethash from-a)))
-         (from-b (distances table b))
+         (from-b (distances map b))
          (positions (make-hash-table)))
     (loop :for id :being :the :hash-keys :of from-a :using (hash-value da)
           :for db := (gethash id from-b)
