@@ -197,7 +197,18 @@
   (is (= 1245 (advent-2026/day-6::day-6-part-1))))
 
 (test day-6-part-2-sample
-  (is (= 0 (advent-2026/day-6::process-part-2 '("")))))
+  (is (string-equal "12,22"
+                    (advent-2026/day-6::process-part-2 '("7-8"
+                                                         "6-9,8"
+                                                         "1-4,6"
+                                                         "5-7,6,2"
+                                                         "9-2,4"
+                                                         "3-1"
+                                                         "8-3")
+                                                       '((1 11 . 20)
+                                                         (2 10 . 22)
+                                                         (3 12 . 20))
+                                                       7))))
 
 (test day-6-part-2
   (is (= 0 (advent-2026/day-6::day-6-part-2))))
