@@ -26,8 +26,7 @@
          (connected-lights (str:split "," connected-lights))
          (connected-lights (mapcar #'parse-integer connected-lights)))
     (s:append1
-     (mapcar (lambda (node)
-               (make-node node (fset:set light)))
+     (mapcar (rcurry #'make-node (fset:set light))
              connected-lights)
      (make-node light (fset:convert 'fset:set connected-lights)))))
 
@@ -52,9 +51,7 @@
       (find-center (remove-borders graph))))
 
 (defun remove-borders (graph)
-  (bind ((border-nodes (fset:filter (lambda (node)
-                                      (<= (fset:size (neighbors node))
-                                          2))
+  (bind ((border-nodes (fset:filter (compose (rcurry #'<= 2) #'fset:size #'neighbors)
                                     graph))
          (border-ids (fset:image #'id border-nodes)))
     (fset:set-difference (fset:image (lambda (node)
