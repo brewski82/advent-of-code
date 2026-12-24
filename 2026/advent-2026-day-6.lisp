@@ -72,37 +72,34 @@
 
 (defun day-6-part-2 ()
   (~>> (uiop:read-file-lines (downloaded-pathname "day-6-part-1"))
-       process-part-2))
+       (process-part-2 '((1 47 30)
+                         (2 29 59)
+                         (3 56 35))
+                       2026)))
 
-(defparameter *anchors*
-  '((1 47 . 30)
-    (2 29 . 59)
-    (3 56 . 35))
-  "Required positions of known lights, as (ID X . Y).")
+(defun process-part-2 (anchors target strings)
+  (~>> (mapcan #'parse-nodes strings)
+       make-graph
+       (calculate-coordinate anchors target)
+       format-coordinates))
 
-(defun process-part-2 (strings &optional (anchors *anchors*) (target 2026))
-  (s:~> (mapcan #'parse-nodes strings)
-      make-graph
-      (calculate-coordinate anchors target)
-      format-coordinates))
-
-(defun calculate-coordinate (graph anchors target)
+(defun calculate-coordinate (anchors target graph)
   "Return the position of light TARGET once the ANCHORS are in place."
   (bind ((positions (grid-positions (adjacency-table graph))))
     ;; Try all 8 rotations/reflections. The right one needs the same
     ;; translation to move every anchor into place.
     (dolist (transform (orientations))
       (bind ((offsets (mapcar (lambda (anchor)
-                                (bind (((id . goal) anchor)
-                                       (p (funcall transform (gethash id positions))))
-                                  (cons (- (car goal) (car p))
-                                        (- (cdr goal) (cdr p)))))
+                                (bind (((id x y) anchor)
+                                       ((dx . dy) (funcall transform (gethash id positions))))
+                                  (cons (- x dx)
+                                        (- y dy))))
                               anchors))
              (offset (first offsets)))
         (when (every (curry #'equal offset) offsets)
-          (bind ((p (funcall transform (gethash target positions))))
-            (return (cons (+ (car p) (car offset))
-                          (+ (cdr p) (cdr offset))))))))))
+          (bind (((x . y) (funcall transform (gethash target positions))))
+            (return (cons (+ x (car offset))
+                          (+ y (cdr offset))))))))))
 
 (defun adjacency-table (graph)
   "Hash table of light ID to a list of neighbor IDs."
