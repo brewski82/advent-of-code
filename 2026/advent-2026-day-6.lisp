@@ -114,19 +114,21 @@
 (defun distances (map start)
   "Breadth-first search: map of light ID to steps from START."
   (bind ((dist (fset:empty-map))
-         (frontier (list start)))
+         (frontier (list start))
+         ((:labels bfs (frontier steps))
+          (when frontier
+            (bfs (mapcan (lambda (id)
+                           (t:transduce (t:comp (t:filter (lambda (next)
+                                                            (not (fset:contains? dist next))))
+                                                (t:map (lambda (next)
+                                                         (setf (fset:@ dist next) steps)
+                                                         next)))
+                                        #'t:cons
+                                        (fset:@ map id)))
+                         frontier)
+                 (1+ steps)))))
     (setf (fset:@ dist start) 0)
-    (loop :for steps :from 1
-          :while frontier
-          :do (setf frontier
-                    (loop :for id :in frontier
-                          :nconc (t:transduce (t:comp (t:filter (lambda (next)
-                                                                  (not (fset:contains? dist next))))
-                                                      (t:map (lambda (next)
-                                                               (setf (fset:@ dist next) steps)
-                                                               next)))
-                                              #'t:cons
-                                              (fset:@ map id)))))
+    (bfs frontier 1)
     dist))
 
 (defun grid-positions (map)
@@ -151,12 +153,6 @@ x + y and its distance from B is (MAX - x) + y, which we solve for x and y."
         (setf (gethash id positions)
               (cons (/ (+ da (- db) max) 2)
                     (/ (+ da db (- max)) 2)))))
-
-    ;; (loop :for id :being :the :hash-keys :of from-a :using (hash-value da)
-    ;;       :for db := (gethash id from-b)
-    ;;       :do (setf (gethash id positions)
-    ;;                 (cons (/ (+ da (- db) max) 2)
-    ;;                       (/ (+ da db (- max)) 2))))
     positions))
 
 (defun orientations ()
