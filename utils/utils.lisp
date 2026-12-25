@@ -32,7 +32,8 @@
            #:id
            #:export-all-symbols
            #:bfs
-           #:dfs))
+           #:dfs
+           #:process-stack))
 
 (in-package #:advent-utils)
 
@@ -260,7 +261,17 @@ Coordinates can be specified as X/Y or ROW/COL. If Z is provided, creates 3D poi
                    (and (valid-array-indexes-p arr (1+ row) (1- col))
                         (aref arr (1+ row) (1- col)))
                    (and (valid-array-indexes-p arr row (1- col))
-                        (aref arr row (1- col)))))  )
+                        (aref arr row (1- col))))))
+
+;;; Stack
+
+(defun process-stack (&key initial-elements process-element-fn)
+  (bind ((stack (copy-list initial-elements)))
+    (loop until (null stack)
+          do (bind ((es (funcall process-element-fn (pop stack ))))
+               (mapc (lambda (e)
+                       (push e stack))
+                     es)))))
 
 ;;; Parsing
 

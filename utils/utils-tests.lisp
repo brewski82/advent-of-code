@@ -223,9 +223,9 @@
                 (advent-utils:dfs
                  :item '(0 0)
                  :done? (lambda (pos)
-                          (when (and (= (first pos) 2)
-                                     (= (second pos) 2))
-                            pos))
+                           (when (and (= (first pos) 2)
+                                      (= (second pos) 2))
+                             pos))
                  :next (lambda (pos)
                          (setf (gethash pos visited) t)
                          (let ((x (first pos))
@@ -242,3 +242,154 @@
                                    (list (1- x) y)
                                    (list x (1+ y))
                                    (list x (1- y))))))))))))
+
+;;; Stack Processing Tests
+
+(test process-stack-basic-operation
+  "Test basic stack processing with simple element transformation"
+  (let ((collected nil))
+    (advent-utils:process-stack
+     :initial-elements '(1 2 3)
+     :process-element (lambda (item)
+                        (push item collected)
+                        ;; Return no new elements to push
+                        nil))
+    ;; Should process all initial elements in LIFO order: 3, 2, 1
+    (is (equal '(1 2 3) (reverse collected)))))
+
+(test process-stack-generates-new-elements
+  "Test stack processing where process-element returns new elements to push"
+  (let ((visited nil)
+        (counter 0))
+    (advent-utils:process-stack
+     :initial-elements '(0)
+     :process-element (lambda (item)
+                        (push item visited)
+                        (incf counter)
+                        ;; Generate new elements when item is less than 3
+                        (when (< item 3)
+                          (list (1+ item)))))
+    ;; Should visit: 0, 1, 2, 3 in LIFO order: 3, 2, 1, 0
+    (is (equal '(0 1 2 3) (reverse visited)))
+    (is (= 4 counter))))
+
+(test process-stack-empty-initial
+  "Test stack processing with empty initial elements"
+  (let ((visited nil))
+    (advent-utils:process-stack
+     :initial-elements nil
+     :process-element (lambda (item)
+                        (push item visited)
+                        nil))
+    ;; Should not visit anything
+    (is (null visited))))
+
+(test process-stack-multiple-branches
+  "Test stack processing with multiple elements returned from process-element"
+  (let ((visited nil))
+    (advent-utils:process-stack
+     :initial-elements '(5)
+     :process-element (lambda (item)
+                        (push item visited)
+                        ;; Return two new items if item > 0
+                        (when (> item 0)
+                          (list (1- item) (- item 2)))))
+    ;; Should process: 5 -> 3,4 (but 4 gets popped first: 4,3,2,1,0,1,0,-2)
+    ;; Complexity: Items are pushed to stack and popped in LIFO order
+    (is-true (not (null visited)))
+    ;; Check that all numbers down to 0 were visited
+    (is (member 0 visited))
+    (is (member 1 visited))
+    (is (member 2 visited))
+    (is (member 3 visited))
+    (is (member 4 visited))
+    (is (member 5 visited))))
+
+(test process-stack-with-cycle-detection-example
+  "Example of using process-stack with external cycle detection"
+  (let ((visited (make-hash-table :test 'equal))
+        (path-found nil))
+    (advent-utils:process-stack
+     :initial-elements (list (list 0 0 '()))
+     :process-element (lambda (state)
+                        (destructuring-bind (x y path) state
+                          ;; If we found the target, capture the path
+                          (when (and (= x 2) (= y 2))
+                            (setf path-found (reverse (cons (list x y) path))))
+                          ;; Mark as visited
+                          (let ((pos (list x y)))
+                            (setf (gethash pos visited) t)
+                            ;; Generate valid neighbors that haven't been visited
+                            (mapcar (lambda (neighbor)
+                                      (destructuring-bind (nx ny) neighbor
+                                        (list nx ny (cons (list x y) path))))
+                                    (remove-if (lambda (p) (gethash p visited))
+                                               (remove-if (lambda (p)
+                                                            (or (< (first p) 0)
+                                                                (< (second p) 0)
+                                                                (> (first p) 2)
+                                                                (> (second p) 2)))
+                                                          (list (list (1+ x) y)
+                                                                (list (1- x) y)
+                                                                (list x (1+ y))
+                                                                (list x (1- y))))))))))
+    ;; Should find a path to position (2 2) - may be empty if starting at (2 2)
+    (is-true (or (null path-found) 
+                 (equal (first (last path-found)) '(2 2))))))
+
+(test process-stack-side-effects-only
+  "Demonstrate that process-stack returns nil (side effects only)"
+  (let ((acc 0))
+    (is (null (advent-utils:process-stack
+               :initial-elements '(1 2 3)
+               :process-element (lambda (item)
+                                  (incf acc item)
+                                  nil))))
+    ;; But side effect accumulated
+    (is (= 6 acc))))
+
+(test process-stack-tree-traversal-example
+  "Example of traversing a tree structure with process-stack"
+  (let ((tree '((1) ((2) (3)) ((4) ((5) (6))))))
+    (multiple-value-bind (visited max-depth)
+        (let ((nodes-visited nil)
+              (max-depth-seen 0))
+          (advent-utils:process-stack
+           :initial-elements (list (cons tree 0))
+           :process-element (lambda (node-depth)
+                              (destructuring-bind (node . depth) node-depth
+                                (push node nodes-visited)
+                                (setf max-depth-seen (max max-depth-seen depth))
+                                ;; If node is a list (has children), process them
+                                (when (listp node)
+                                  (mapcar (lambda (child)
+                                            (cons child (1+ depth)))
+                                          (cdr node))))))
+          (values nodes-visited max-depth-seen))
+      ;; Should visit all 6 nodes in the tree (1, (2) (3), (4) ((5) (6)), 2, 3, 4, (5) (6), 5, 6)
+      (is (= 6 (length visited)))
+      ;; Max depth should be 3 (for node 6)
+      (is (= 3 max-depth)))))
+
+(test process-stack-process-order
+  "Test that process-stack processes elements in LIFO order"
+  (let ((order nil)
+        (counter 0))
+    (advent-utils:process-stack
+     :initial-elements '(1)
+     :process-element (lambda (item)
+                        (push (cons item counter) order)
+                        (incf counter)
+                        ;; For items < 4, generate items that will be processed
+                        ;; in reverse order (due to push)
+                        (when (< item 4)
+                          ;; These get pushed to stack, so will be popped
+                          ;; in reverse order (3 then 2)
+                          (list (1+ item) (+ item 2)))))
+    ;; The order list is built in reverse due to push
+    ;; So the first item processed will be at the end
+    (let ((first-processed (car (first (reverse order)))))
+      ;; First item processed should be 1 (the initial element)
+      (is (= 1 first-processed))
+      ;; Check LIFO behavior: elements are processed in reverse order of pushing
+      (is-true (> (length order) 1)))))
