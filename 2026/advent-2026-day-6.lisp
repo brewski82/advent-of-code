@@ -88,18 +88,20 @@
   (bind ((positions (grid-positions (adjacency-table graph))))
     ;; Try all 8 rotations/reflections. The right one needs the same
     ;; translation to move every anchor into place.
-    (dolist (transform (orientations))
-      (bind ((offsets (mapcar (lambda (anchor)
-                                (bind (((id x y) anchor)
-                                       ((dx . dy) (funcall transform (gethash id positions))))
-                                  (cons (- x dx)
-                                        (- y dy))))
-                              anchors))
-             (offset (first offsets)))
-        (when (every (curry #'equal offset) offsets)
-          (bind (((x . y) (funcall transform (gethash target positions))))
-            (return (cons (+ x (car offset))
-                          (+ y (cdr offset))))))))))
+    (mapc (lambda (transform)
+            (bind ((offsets (mapcar (lambda (anchor)
+                                      (bind (((id x y) anchor)
+                                             ((dx . dy) (funcall transform (gethash id positions))))
+                                        (cons (- x dx)
+                                              (- y dy))))
+                                    anchors))
+                   (offset (first offsets)))
+              (when (every (curry #'equal offset) offsets)
+                (bind (((x . y) (funcall transform (gethash target positions))))
+                  (return-from calculate-coordinate
+                    (cons (+ x (car offset))
+                          (+ y (cdr offset))))))))
+          (orientations))))
 
 (defun adjacency-table (graph)
   "Table of light ID to a set of neighbor IDs."
@@ -107,37 +109,24 @@
                         (cons (id node)
                               (neighbors node))))
                #'transducers/fset:map
-               graph)
-
-  ;; (bind ((table (make-hash-table)))
-  ;;   (fset:do-set (node graph table)
-  ;;     (setf (gethash (id node) table)
-  ;;           (fset:convert 'list (neighbors node)))))
-  )
+               graph))
 
 (defun distances (map start)
-  "Breadth-first search: hash table of light ID to steps from START."
-  (bind ((dist (make-hash-table))
+  "Breadth-first search: map of light ID to steps from START."
+  (bind ((dist (fset:empty-map))
          (frontier (list start)))
-    (setf (gethash start dist) 0)
+    (setf (fset:@ dist start) 0)
     (loop :for steps :from 1
           :while frontier
           :do (setf frontier
                     (loop :for id :in frontier
                           :nconc (t:transduce (t:comp (t:filter (lambda (next)
-                                                                  (not (gethash next dist))))
+                                                                  (not (fset:contains? dist next))))
                                                       (t:map (lambda (next)
-                                                               (setf (gethash next dist) steps)
+                                                               (setf (fset:@ dist next) steps)
                                                                next)))
                                               #'t:cons
-                                              (fset:@ map id))
-
-
-                                 ;; (loop :for next :in (fset:@ map id)
-                                 ;;       :unless (gethash next dist)
-                                 ;;         :do (setf (gethash next dist) steps)
-                                 ;;         :and :collect next)
-                          )))
+                                              (fset:@ map id)))))
     dist))
 
 (defun grid-positions (map)
@@ -151,22 +140,23 @@ x + y and its distance from B is (MAX - x) + y, which we solve for x and y."
                                      (s:append1 state key)
                                      state))
                                map
-                               :initial-value (list))
-                  ;; (loop :for id :being :the :hash-keys :of map
-                  ;;         :using (hash-value adjacent)
-                  ;;       :when (= 2 (length adjacent))
-                  ;;         :collect id)
-                  )
+                               :initial-value (list)))
          (from-a (distances map (first corners)))
          ;; The opposite corner is 2*MAX away, the other two are MAX away.
-         (b (find max (rest corners) :key (rcurry #'gethash from-a)))
+         (b (find max (rest corners) :key (curry #'fset:lookup from-a)))
          (from-b (distances map b))
          (positions (make-hash-table)))
-    (loop :for id :being :the :hash-keys :of from-a :using (hash-value da)
-          :for db := (gethash id from-b)
-          :do (setf (gethash id positions)
-                    (cons (/ (+ da (- db) max) 2)
-                          (/ (+ da db (- max)) 2))))
+    (fset:do-map (id da from-a)
+      (bind ((db (fset:@ from-b id)))
+        (setf (gethash id positions)
+              (cons (/ (+ da (- db) max) 2)
+                    (/ (+ da db (- max)) 2)))))
+
+    ;; (loop :for id :being :the :hash-keys :of from-a :using (hash-value da)
+    ;;       :for db := (gethash id from-b)
+    ;;       :do (setf (gethash id positions)
+    ;;                 (cons (/ (+ da (- db) max) 2)
+    ;;                       (/ (+ da db (- max)) 2))))
     positions))
 
 (defun orientations ()
