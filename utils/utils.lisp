@@ -268,7 +268,7 @@ Coordinates can be specified as X/Y or ROW/COL. If Z is provided, creates 3D poi
 (defun process-stack (&key initial-elements process-element-fn)
   (bind ((stack (copy-list initial-elements)))
     (loop until (null stack)
-          do (bind ((es (funcall process-element-fn (pop stack ))))
+          do (bind ((es (funcall process-element-fn (pop stack))))
                (mapc (lambda (e)
                        (push e stack))
                      es)))))
